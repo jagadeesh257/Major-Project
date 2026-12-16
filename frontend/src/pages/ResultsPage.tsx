@@ -80,30 +80,32 @@ export default function ResultsPage() {
   const corruptedMetrics = result.corrupted?.ml_evaluation?.metrics;
   const remediatedMetrics = result.remediated?.ml_evaluation?.metrics;
 
+  const toPct = (v: number | null | undefined) => (v != null ? Number((v * 100).toFixed(2)) : 0);
+
   const chartData = [
     {
       name: 'Accuracy',
-      Baseline: baselineMetrics?.accuracy || 0,
-      Corrupted: corruptedMetrics?.accuracy || 0,
-      Remediated: remediatedMetrics?.accuracy || 0,
+      Baseline: toPct(baselineMetrics?.accuracy),
+      Corrupted: toPct(corruptedMetrics?.accuracy),
+      Remediated: toPct(remediatedMetrics?.accuracy),
     },
     {
       name: 'F1 Score',
-      Baseline: baselineMetrics?.f1_score || 0,
-      Corrupted: corruptedMetrics?.f1_score || 0,
-      Remediated: remediatedMetrics?.f1_score || 0,
+      Baseline: toPct(baselineMetrics?.f1_score),
+      Corrupted: toPct(corruptedMetrics?.f1_score),
+      Remediated: toPct(remediatedMetrics?.f1_score),
     },
     {
       name: 'Precision',
-      Baseline: baselineMetrics?.precision || 0,
-      Corrupted: corruptedMetrics?.precision || 0,
-      Remediated: remediatedMetrics?.precision || 0,
+      Baseline: toPct(baselineMetrics?.precision),
+      Corrupted: toPct(corruptedMetrics?.precision),
+      Remediated: toPct(remediatedMetrics?.precision),
     },
     {
       name: 'Recall',
-      Baseline: baselineMetrics?.recall || 0,
-      Corrupted: corruptedMetrics?.recall || 0,
-      Remediated: remediatedMetrics?.recall || 0,
+      Baseline: toPct(baselineMetrics?.recall),
+      Corrupted: toPct(corruptedMetrics?.recall),
+      Remediated: toPct(remediatedMetrics?.recall),
     }
   ];
 
@@ -111,16 +113,20 @@ export default function ResultsPage() {
   if (baselineMetrics?.roc_auc != null) {
     chartData.push({
       name: 'ROC AUC',
-      Baseline: baselineMetrics.roc_auc || 0,
-      Corrupted: corruptedMetrics?.roc_auc || 0,
-      Remediated: remediatedMetrics?.roc_auc || 0,
+      Baseline: toPct(baselineMetrics.roc_auc),
+      Corrupted: toPct(corruptedMetrics?.roc_auc),
+      Remediated: toPct(remediatedMetrics?.roc_auc),
     });
   }
 
-  // Calculate simple differences for remediation effect (F1 Score)
+  const allScores = chartData.flatMap(d => [d.Baseline, d.Corrupted, d.Remediated]).filter(v => v > 0);
+  const minScore = allScores.length ? Math.min(...allScores) : 0;
+  const yAxisMin = Math.max(0, Math.floor((minScore - 4) / 5) * 5);
+
+  // Calculate simple differences & normalized Recovery Score (F1 Score)
   const formatSignedDelta = (delta: number) => {
     const sign = delta > 0 ? '+' : '';
-    return `${sign}${delta.toFixed(4)}`;
+    return `${sign}${(delta * 100).toFixed(2)}%`;
   };
 
   const getF1Diff = () => {
@@ -129,10 +135,14 @@ export default function ResultsPage() {
     const r = remediatedMetrics?.f1_score;
     if (b == null || c == null || r == null) return null;
 
+    const denom = b - c;
+    const recoveryPct = Math.abs(denom) > 1e-6 ? ((r - c) / denom) * 100 : null;
+
     return {
       corruptedChange: c - b,
       recovery: r - c,
-      gap: r - b
+      gap: r - b,
+      recoveryPct,
     };
   };
 
@@ -301,9 +311,10 @@ export default function ResultsPage() {
               >
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
                 <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} domain={[0, 1]} />
+                <YAxis tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} domain={[yAxisMin, 100]} tickFormatter={(v) => `${v}%`} />
                 <Tooltip 
                   cursor={{ fill: '#F3F4F6' }}
+                  formatter={(v) => `${Number(v).toFixed(2)}%`}
                   contentStyle={{ borderRadius: '8px', border: '1px solid #E5E7EB', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
                 />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
@@ -334,9 +345,19 @@ export default function ResultsPage() {
                   {formatSignedDelta(f1Diff.recovery)}
                 </span>
               </div>
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
                 <span className="text-sm text-gray-600">Net Difference (Remediated vs Baseline)</span>
                 <span className="font-mono text-sm text-gray-900 font-medium">{formatSignedDelta(f1Diff.gap)}</span>
+              </div>
+              <div className="flex justify-between items-center pt-1">
+                <span className="text-sm font-semibold text-gray-800">Normalized Recovery Score</span>
+                <span className={`px-2.5 py-1 rounded-md font-mono text-sm font-bold ${
+                  f1Diff.recoveryPct != null && f1Diff.recoveryPct >= 50
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-blue-50 text-blue-700 border border-blue-200'
+                }`}>
+                  {f1Diff.recoveryPct != null ? `${f1Diff.recoveryPct.toFixed(1)}%` : 'N/A'}
+                </span>
               </div>
             </div>
           ) : (
