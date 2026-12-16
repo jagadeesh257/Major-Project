@@ -1,0 +1,295 @@
+{
+  "dataset": {
+    "name": "breast_cancer.csv",
+    "rows": 569,
+    "columns": 31,
+    "features": 30,
+    "numerical_features": 30,
+    "categorical_features": 0,
+    "target_distribution": {
+      "1": 0.6274165202108963,
+      "0": 0.37258347978910367
+    },
+    "seeds": [
+      42,
+      123,
+      456,
+      789,
+      2024
+    ],
+    "total_grouped_runs": 405
+  },
+  "overall_medium": {
+    "MissingValues": {
+      "best_strategy": "knn",
+      "baseline_f1": "96.23",
+      "corrupted_f1": "95.21",
+      "remediated_f1": "95.74"
+    },
+    "Outliers": {
+      "best_strategy": "iqr",
+      "baseline_f1": "96.23",
+      "corrupted_f1": "96.01",
+      "remediated_f1": "96.23"
+    },
+    "ClassImbalance": {
+      "best_strategy": "random_oversampling",
+      "baseline_f1": "96.23",
+      "corrupted_f1": "96.28",
+      "remediated_f1": "96.56"
+    }
+  },
+  "by_problem": {
+    "MissingValues": {
+      "baseline": {
+        "accuracy": "95.26",
+        "precision": "96.29",
+        "recall": "96.20",
+        "f1_score": "96.23",
+        "roc_auc": "97.10"
+      },
+      "corrupted": {
+        "accuracy": "94.04",
+        "precision": "96.79",
+        "recall": "93.70",
+        "f1_score": "95.21",
+        "roc_auc": "96.58"
+      },
+      "strategies": {
+        "mean": {
+          "accuracy": "94.39",
+          "precision": "96.16",
+          "recall": "94.91",
+          "f1_score": "95.51",
+          "roc_auc": "96.56"
+        },
+        "median": {
+          "accuracy": "94.04",
+          "precision": "96.79",
+          "recall": "93.70",
+          "f1_score": "95.21",
+          "roc_auc": "96.58"
+        },
+        "knn": {
+          "accuracy": "94.68",
+          "precision": "96.53",
+          "recall": "95.00",
+          "f1_score": "95.74",
+          "roc_auc": "96.94"
+        }
+      }
+    },
+    "Outliers": {
+      "baseline": {
+        "accuracy": "95.26",
+        "precision": "96.29",
+        "recall": "96.20",
+        "f1_score": "96.23",
+        "roc_auc": "97.10"
+      },
+      "corrupted": {
+        "accuracy": "94.97",
+        "precision": "95.84",
+        "recall": "96.20",
+        "f1_score": "96.01",
+        "roc_auc": "96.97"
+      },
+      "strategies": {
+        "iqr": {
+          "accuracy": "95.26",
+          "precision": "96.37",
+          "recall": "96.11",
+          "f1_score": "96.23",
+          "roc_auc": "97.08"
+        },
+        "z-score": {
+          "accuracy": "95.03",
+          "precision": "95.84",
+          "recall": "96.30",
+          "f1_score": "96.05",
+          "roc_auc": "96.96"
+        },
+        "isolation_forest": {
+          "accuracy": "94.21",
+          "precision": "95.33",
+          "recall": "95.56",
+          "f1_score": "95.40",
+          "roc_auc": "96.19"
+        }
+      }
+    },
+    "ClassImbalance": {
+      "baseline": {
+        "accuracy": "95.26",
+        "precision": "96.29",
+        "recall": "96.20",
+        "f1_score": "96.23",
+        "roc_auc": "97.10"
+      },
+      "corrupted": {
+        "accuracy": "95.26",
+        "precision": "95.39",
+        "recall": "97.22",
+        "f1_score": "96.28",
+        "roc_auc": "96.79"
+      },
+      "strategies": {
+        "random_oversampling": {
+          "accuracy": "95.61",
+          "precision": "95.86",
+          "recall": "97.31",
+          "f1_score": "96.56",
+          "roc_auc": "97.19"
+        },
+        "random_undersampling": {
+          "accuracy": "94.50",
+          "precision": "97.29",
+          "recall": "93.89",
+          "f1_score": "95.54",
+          "roc_auc": "96.70"
+        },
+        "smote": {
+          "accuracy": "95.26",
+          "precision": "96.44",
+          "recall": "96.11",
+          "f1_score": "96.25",
+          "roc_auc": "97.01"
+        }
+      }
+    }
+  },
+  "by_severity": {
+    "MissingValues": {
+      "Low": {
+        "corrupted_f1": "95.79",
+        "remediated_f1": "95.92",
+        "recovery": "30.1%"
+      },
+      "Medium": {
+        "corrupted_f1": "95.21",
+        "remediated_f1": "95.74",
+        "recovery": "52.0%"
+      },
+      "High": {
+        "corrupted_f1": "94.39",
+        "remediated_f1": "95.90",
+        "recovery": "82.1%"
+      }
+    },
+    "Outliers": {
+      "Low": {
+        "corrupted_f1": "96.47",
+        "remediated_f1": "96.20",
+        "recovery": "115.2%"
+      },
+      "Medium": {
+        "corrupted_f1": "96.01",
+        "remediated_f1": "96.23",
+        "recovery": "97.4%"
+      },
+      "High": {
+        "corrupted_f1": "95.97",
+        "remediated_f1": "96.21",
+        "recovery": "93.3%"
+      }
+    },
+    "ClassImbalance": {
+      "Low": {
+        "corrupted_f1": "96.09",
+        "remediated_f1": "95.89",
+        "recovery": "-141.8%"
+      },
+      "Medium": {
+        "corrupted_f1": "96.28",
+        "remediated_f1": "96.56",
+        "recovery": "-616.6%"
+      },
+      "High": {
+        "corrupted_f1": "96.44",
+        "remediated_f1": "95.99",
+        "recovery": "213.1%"
+      }
+    }
+  },
+  "by_model": {
+    "logistic_regression": {
+      "accuracy": "98.07",
+      "precision": "97.82",
+      "recall": "99.17",
+      "f1_score": "98.48",
+      "roc_auc": "99.56"
+    },
+    "decision_tree": {
+      "accuracy": "92.63",
+      "precision": "95.20",
+      "recall": "93.06",
+      "f1_score": "94.10",
+      "roc_auc": "92.48"
+    },
+    "random_forest": {
+      "accuracy": "95.09",
+      "precision": "95.85",
+      "recall": "96.39",
+      "f1_score": "96.11",
+      "roc_auc": "99.26"
+    }
+  },
+  "mcnemar": {
+    "MissingValues": {
+      "baseline_vs_corrupted": {
+        "mean_chi2": "1.07",
+        "median_p": "0.617",
+        "sig": "No (2/15)"
+      },
+      "corrupted_vs_remediated": {
+        "mean_chi2": "0.49",
+        "median_p": "0.617",
+        "sig": "No (1/15)"
+      }
+    },
+    "Outliers": {
+      "baseline_vs_corrupted": {
+        "mean_chi2": "0.20",
+        "median_p": "0.724",
+        "sig": "No (0/15)"
+      },
+      "corrupted_vs_remediated": {
+        "mean_chi2": "0.12",
+        "median_p": "1.000",
+        "sig": "No (0/15)"
+      }
+    },
+    "ClassImbalance": {
+      "baseline_vs_corrupted": {
+        "mean_chi2": "0.23",
+        "median_p": "1.000",
+        "sig": "No (0/15)"
+      },
+      "corrupted_vs_remediated": {
+        "mean_chi2": "0.28",
+        "median_p": "0.752",
+        "sig": "No (0/15)"
+      }
+    }
+  },
+  "shap_top3": [
+    {
+      "feature": "worst concave points",
+      "baseline": "0.0596",
+      "corrupted": "0.0477",
+      "remediated": "0.0581"
+    },
+    {
+      "feature": "worst area",
+      "baseline": "0.0594",
+      "corrupted": "0.0477",
+      "remediated": "0.0539"
+    },
+    {
+      "feature": "worst perimeter",
+      "baseline": "0.0580",
+      "corrupted": "0.0480",
+      "remediated": "0.0548"
+    }
+  ]
+}
