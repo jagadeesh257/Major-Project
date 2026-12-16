@@ -9,9 +9,17 @@ function normalizeApiUrl(raw: string): string {
 }
 
 export function getApiBaseUrl(): string {
-  const stored = typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : null;
-  if (stored && stored.trim()) {
-    return normalizeApiUrl(stored);
+  if (typeof window !== 'undefined') {
+    const paramUrl = new URLSearchParams(window.location.search).get('api');
+    if (paramUrl && paramUrl.trim()) {
+      const normalizedParam = normalizeApiUrl(paramUrl);
+      window.localStorage.setItem(STORAGE_KEY, normalizedParam);
+      return normalizedParam;
+    }
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored && stored.trim()) {
+      return normalizeApiUrl(stored);
+    }
   }
   const envUrl = import.meta.env.VITE_API_URL || '';
   if (envUrl.trim()) {
