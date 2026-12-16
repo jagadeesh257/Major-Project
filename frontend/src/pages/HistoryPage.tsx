@@ -21,6 +21,7 @@ export default function HistoryPage() {
   const [error, setError] = useState<string | null>(null);
 
   // Filters
+  const [filterDataset, setFilterDataset] = useState('All');
   const [filterProblem, setFilterProblem] = useState('All');
   const [filterRemediation, setFilterRemediation] = useState('All');
   const [filterModel, setFilterModel] = useState('All');
@@ -72,11 +73,13 @@ export default function HistoryPage() {
   };
 
   // Derive unique filter options
+  const datasets = ['All', ...Array.from(new Set(runs.map(r => r.dataset_name)))];
   const problems = ['All', ...Array.from(new Set(runs.map(r => r.corruption_type)))];
   const remediations = ['All', ...Array.from(new Set(runs.map(r => r.remediation_strategy)))];
   const models = ['All', ...Array.from(new Set(runs.map(r => r.model_name)))];
 
   const filteredRuns = runs.filter(r => {
+    if (filterDataset !== 'All' && r.dataset_name !== filterDataset) return false;
     if (filterProblem !== 'All' && r.corruption_type !== filterProblem) return false;
     if (filterRemediation !== 'All' && r.remediation_strategy !== filterRemediation) return false;
     if (filterModel !== 'All' && r.model_name !== filterModel) return false;
@@ -121,34 +124,48 @@ export default function HistoryPage() {
       )}
 
       {/* Filters */}
-      <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-wrap gap-4 items-center">
-        <div className="flex items-center gap-2 text-sm font-medium text-gray-700 mr-2">
-          <Filter size={16} className="text-gray-400" /> Filters:
-        </div>
-        
-        <select 
-          value={filterProblem} 
-          onChange={e => setFilterProblem(e.target.value)}
-          className="text-sm border border-gray-300 rounded-md px-3 py-1.5 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[140px]"
-        >
-          {problems.map(p => <option key={p} value={p}>{p === 'All' ? 'All DQ Problems' : p}</option>)}
-        </select>
-        
-        <select 
-          value={filterRemediation} 
-          onChange={e => setFilterRemediation(e.target.value)}
-          className="text-sm border border-gray-300 rounded-md px-3 py-1.5 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[140px]"
-        >
-          {remediations.map(r => <option key={r} value={r}>{r === 'All' ? 'All Remediations' : r}</option>)}
-        </select>
+      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-3 items-center justify-between">
+        <div className="flex flex-wrap gap-3 items-center">
+          <div className="flex items-center gap-2 text-sm font-medium text-slate-700 mr-1">
+            <Filter size={16} className="text-slate-400" /> Filters:
+          </div>
 
-        <select 
-          value={filterModel} 
-          onChange={e => setFilterModel(e.target.value)}
-          className="text-sm border border-gray-300 rounded-md px-3 py-1.5 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[140px]"
-        >
-          {models.map(m => <option key={m} value={m}>{m === 'All' ? 'All Models' : m.replace('_', ' ')}</option>)}
-        </select>
+          <select
+            value={filterDataset}
+            onChange={e => setFilterDataset(e.target.value)}
+            className="text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[130px]"
+          >
+            {datasets.map(d => <option key={d} value={d}>{d === 'All' ? 'All Datasets' : d}</option>)}
+          </select>
+
+          <select 
+            value={filterProblem} 
+            onChange={e => setFilterProblem(e.target.value)}
+            className="text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[130px]"
+          >
+            {problems.map(p => <option key={p} value={p}>{p === 'All' ? 'All DQ Problems' : p}</option>)}
+          </select>
+          
+          <select 
+            value={filterRemediation} 
+            onChange={e => setFilterRemediation(e.target.value)}
+            className="text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[130px]"
+          >
+            {remediations.map(r => <option key={r} value={r}>{r === 'All' ? 'All Remediations' : r}</option>)}
+          </select>
+
+          <select 
+            value={filterModel} 
+            onChange={e => setFilterModel(e.target.value)}
+            className="text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[130px]"
+          >
+            {models.map(m => <option key={m} value={m}>{m === 'All' ? 'All Models' : m.replace('_', ' ')}</option>)}
+          </select>
+        </div>
+
+        <span className="text-xs font-mono text-slate-500 px-2">
+          Showing {filteredRuns.length} / {runs.length} runs
+        </span>
       </div>
 
       {/* History List */}

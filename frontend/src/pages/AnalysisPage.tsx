@@ -1,6 +1,6 @@
 import { useLocation, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Database, BarChart2, Activity, ArrowLeft, Loader2 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import type { ResearchRunResult } from '../types';
 import { useState, useEffect } from 'react';
 import { apiClient } from '../api/client';
@@ -96,6 +96,21 @@ export default function AnalysisPage() {
   const corruptedShap = prepareShapData(shap_results?.corrupted);
   const remediatedShap = prepareShapData(shap_results?.remediated);
 
+  const combinedShapDrift = (() => {
+    const bMap = shap_results?.baseline?.feature_importance || {};
+    const cMap = shap_results?.corrupted?.feature_importance || {};
+    const rMap = shap_results?.remediated?.feature_importance || {};
+    const topKeys = Object.keys(bMap).slice(0, 6);
+    if (topKeys.length === 0) return [];
+    return topKeys.map((k) => ({
+      feature: k.length > 16 ? `${k.slice(0, 14)}..` : k,
+      fullName: k,
+      Baseline: Number(bMap[k] ?? 0),
+      Corrupted: Number(cMap[k] ?? 0),
+      Remediated: Number(rMap[k] ?? 0),
+    }));
+  })();
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-12">
       {/* Header */}
@@ -173,10 +188,14 @@ export default function AnalysisPage() {
                         <span className="text-sm text-gray-500">p-value</span>
                         <span className="text-sm font-mono text-gray-900">{formatPValue(statRes.p_value)}</span>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="flex justify-between items-center">
                         <span className="text-sm text-gray-500">Significance (α=0.05)</span>
-                        <span className={`text-sm font-medium ${statRes.significant ? 'text-blue-700' : 'text-gray-600'}`}>
-                          {statRes.significant ? 'Statistically significant' : 'Not significant'}
+                        <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                          statRes.significant
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-slate-100 text-slate-600 border border-slate-200'
+                        }`}>
+                          {statRes.significant ? 'Significant (p < 0.05)' : 'Not significant'}
                         </span>
                       </div>
                     </div>
@@ -213,7 +232,37 @@ export default function AnalysisPage() {
               SHAP analysis is unavailable for this experiment configuration.
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="space-y-6">
+              {combinedShapDrift.length > 0 && (
+                <div className="border border-slate-200 rounded-xl p-5 bg-slate-50/40">
+                  <h4 className="font-semibold text-slate-800 text-sm mb-1">
+                    Paired SHAP Feature-Importance Drift (Top 6 Baseline Features)
+                  </h4>
+                  <p className="text-xs text-slate-500 mb-4">
+                    Direct side-by-side comparison showing how data corruption dampens feature importance and remediation restores it.
+                  </p>
+                  <div className="w-full h-72">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={combinedShapDrift} margin={{ top: 5, right: 16, left: -8, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                        <XAxis dataKey="feature" tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} />
+                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                        <Tooltip
+                          formatter={(v: any) => Number(v).toFixed(4)}
+                          labelFormatter={(_lbl, payload) => payload?.[0]?.payload?.fullName || _lbl}
+                          contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0', fontSize: '12px' }}
+                        />
+                        <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                        <Bar dataKey="Baseline" fill="#2563EB" radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Corrupted" fill="#DC2626" radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Remediated" fill="#059669" radius={[3, 3, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {[
                 { key: 'baseline', title: 'Baseline Model (Top 10)', data: baselineShap, color: '#3B82F6', empty: 'Baseline SHAP unavailable.' },
                 { key: 'corrupted', title: 'Corrupted Model (Top 10)', data: corruptedShap, color: '#EF4444', empty: 'Corrupted SHAP unavailable.' },
@@ -248,6 +297,7 @@ export default function AnalysisPage() {
                   </div>
                 )
               )}
+              </div>
             </div>
           )}
         </div>

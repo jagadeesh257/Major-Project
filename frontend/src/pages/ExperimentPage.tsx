@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Lock, Loader2, Play, Settings2 } from 'lucide-react';
+import { AlertCircle, Lock, Loader2, Play, Settings2, Zap } from 'lucide-react';
 import { useAppContext } from '../context/appContextDef';
 import { apiClient } from '../api/client';
 
@@ -162,14 +162,42 @@ export default function ExperimentPage() {
     { label: 'Medium (30%)', value: 0.3 },
     { label: 'High (50%)', value: 0.5 },
   ];
+  const quickConfigs = [
+    { label: 'Missing + KNN (30%)', problem: 'MissingValues', severity: 0.3, rem: 'knn', model: 'random_forest' },
+    { label: 'Outliers + IQR (30%)', problem: 'Outliers', severity: 0.3, rem: 'iqr', model: 'logistic_regression' },
+    { label: 'Imbalance + SMOTE (30%)', problem: 'ClassImbalance', severity: 0.3, rem: 'smote', model: 'random_forest' },
+  ];
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="flex justify-between items-end">
+    <div className="space-y-6 animate-in fade-in duration-500 pb-10">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Experiment Configuration</h2>
-          <p className="text-sm text-gray-500 mt-1">Design your leakage-free data quality research run</p>
+          <h2 className="text-xl font-bold text-slate-900">Experiment Lab Configuration</h2>
+          <p className="text-sm text-slate-500 mt-1">Design your leakage-free 80/20 data quality research run</p>
         </div>
+        {!isLoadingOptions && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-slate-500 flex items-center gap-1 mr-1">
+              <Zap size={13} className="text-amber-500" /> Quick Presets:
+            </span>
+            {quickConfigs.map((cfg) => (
+              <button
+                key={cfg.label}
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => {
+                  setCorruptionType(cfg.problem);
+                  setCorruptionSeverity(cfg.severity);
+                  setSelectedRemediation(cfg.rem);
+                  setSelectedModel(cfg.model);
+                }}
+                className="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:border-blue-300 hover:bg-blue-50/60 transition-colors"
+              >
+                {cfg.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {error && (

@@ -103,6 +103,8 @@ export default function ComparePage() {
     return filtered;
   }, [problemRuns, compareMode, effectiveSeverity, effectiveRemediation, effectiveModel]);
 
+  const toPct = (v: any) => (v != null ? Number((Number(v) * 100).toFixed(2)) : 0);
+
   const chartData = useMemo(
     () =>
       filteredRuns.map(r => {
@@ -112,13 +114,19 @@ export default function ComparePage() {
         if (compareMode === 'remediation') name = r.remediation_strategy;
         return {
           name,
-          Baseline: (r.baseline?.ml_evaluation?.metrics as any)?.[metric] || 0,
-          Corrupted: (r.corrupted?.ml_evaluation?.metrics as any)?.[metric] || 0,
-          Remediated: (r.remediated?.ml_evaluation?.metrics as any)?.[metric] || 0,
+          Baseline: toPct((r.baseline?.ml_evaluation?.metrics as any)?.[metric]),
+          Corrupted: toPct((r.corrupted?.ml_evaluation?.metrics as any)?.[metric]),
+          Remediated: toPct((r.remediated?.ml_evaluation?.metrics as any)?.[metric]),
         };
       }),
     [filteredRuns, compareMode, metric]
   );
+
+  const compareYMin = useMemo(() => {
+    const vals = chartData.flatMap(d => [d.Baseline, d.Corrupted, d.Remediated]).filter(v => v > 0);
+    if (!vals.length) return 0;
+    return Math.max(0, Math.floor((Math.min(...vals) - 4) / 5) * 5);
+  }, [chartData]);
 
   const recoveryData = useMemo(
     () =>
@@ -351,26 +359,26 @@ export default function ComparePage() {
             <div className="w-full h-80 min-h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
                 {compareMode === 'severity' ? (
-                  <LineChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                    <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} domain={[0, 1]} />
-                    <Tooltip cursor={{ fill: '#F3F4F6' }} contentStyle={{ borderRadius: '8px', border: '1px solid #E5E7EB' }} />
+                  <LineChart data={chartData} margin={{ top: 5, right: 12, left: -10, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                    <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} domain={[compareYMin, 100]} tickFormatter={(v) => `${v}%`} />
+                    <Tooltip formatter={(v) => `${Number(v).toFixed(2)}%`} cursor={{ fill: '#F8FAFC' }} contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0' }} />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
-                    <Line type="monotone" dataKey="Baseline" stroke="#3B82F6" strokeWidth={2} strokeDasharray="5 5" />
-                    <Line type="monotone" dataKey="Corrupted" stroke="#EF4444" strokeWidth={2} />
-                    <Line type="monotone" dataKey="Remediated" stroke="#10B981" strokeWidth={2} />
+                    <Line type="monotone" dataKey="Baseline" stroke="#2563EB" strokeWidth={2.5} strokeDasharray="5 5" />
+                    <Line type="monotone" dataKey="Corrupted" stroke="#DC2626" strokeWidth={2.5} />
+                    <Line type="monotone" dataKey="Remediated" stroke="#059669" strokeWidth={2.5} />
                   </LineChart>
                 ) : (
-                  <BarChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                    <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} domain={[0, 1]} />
-                    <Tooltip cursor={{ fill: '#F3F4F6' }} contentStyle={{ borderRadius: '8px', border: '1px solid #E5E7EB' }} />
+                  <BarChart data={chartData} margin={{ top: 5, right: 12, left: -10, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                    <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} domain={[compareYMin, 100]} tickFormatter={(v) => `${v}%`} />
+                    <Tooltip formatter={(v) => `${Number(v).toFixed(2)}%`} cursor={{ fill: '#F8FAFC' }} contentStyle={{ borderRadius: '8px', border: '1px solid #E2E8F0' }} />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
-                    <Bar dataKey="Baseline" fill="#3B82F6" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="Corrupted" fill="#EF4444" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="Remediated" fill="#10B981" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="Baseline" fill="#2563EB" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Corrupted" fill="#DC2626" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Remediated" fill="#059669" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 )}
               </ResponsiveContainer>
